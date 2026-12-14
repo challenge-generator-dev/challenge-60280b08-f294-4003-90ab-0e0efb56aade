@@ -1,0 +1,57 @@
+# Ejemplo de configuracion para una instancia independiente de la tabla.
+# Copie este archivo como terraform.tfvars o dentro de environments/<entorno>/
+# y ajuste los valores antes de ejecutar terraform plan.
+#
+# No agregue access keys, secret keys, tokens ni credenciales temporales.
+
+project_name = "orders-platform"
+environment  = "qa"
+
+# null permite que el modulo componga el nombre a partir del proyecto y el
+# entorno. Para fijarlo manualmente, use un nombre unico en la cuenta y region,
+# por ejemplo: "orders-platform-qa-orders".
+table_name = null
+
+# PAY_PER_REQUEST evita aprovisionar capacidad para cargas variables.
+# Si se selecciona PROVISIONED, read_capacity y write_capacity pasan a ser
+# las unidades aprovisionadas de lectura y escritura, respectivamente.
+billing_mode   = "PAY_PER_REQUEST"
+read_capacity  = 5
+write_capacity = 5
+
+# Mantiene disponible la restauracion ante operaciones defectuosas del CRUD.
+# El periodo y los costos de retencion se rigen por la configuracion de AWS.
+point_in_time_recovery_enabled = true
+
+# false facilita el ciclo de vida de entornos temporales. En produccion o en
+# cualquier entorno con datos persistentes, cambie este valor a true.
+deletion_protection_enabled = false
+
+# null utiliza la clave administrada por AWS para DynamoDB. Para usar una
+# clave administrada por el cliente, asigne el ARN completo de una clave KMS
+# habilitada en la misma region y conceda a los consumidores los permisos
+# necesarios. El ARN no es una credencial, pero tampoco debe inventarse.
+kms_key_arn = null
+
+tags = {
+  Owner              = "platform-team"
+  CostCenter         = "engineering"
+  DataClassification = "internal"
+  Purpose            = "orders-crud"
+}
+
+# Ejemplos de ajustes por entorno, sin aplicarlos automaticamente:
+#
+# Desarrollo efimero:
+#   environment                 = "dev"
+#   deletion_protection_enabled = false
+#
+# Produccion:
+#   environment                    = "prod"
+#   deletion_protection_enabled    = true
+#   point_in_time_recovery_enabled = true
+#
+# Capacidad aprovisionada, solo si el patron de carga la justifica:
+#   billing_mode   = "PROVISIONED"
+#   read_capacity  = 10
+#   write_capacity = 10
